@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  backend:
+    build: ./backend
+    container_name: guideme-backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/guideme
+      - NODE_ENV=development
+      - PORT=3000
+    depends_on:
+      - mongo
+    networks:
+      - guideme-network
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  mongo:
+    image: mongo:7
+    container_name: guideme-db
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./mongo-data:/data/db
+    networks:
+      - guideme-network
+    environment:
+      - MONGO_INITDB_DATABASE=guideme
+
+networks:
+  guideme-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
+
